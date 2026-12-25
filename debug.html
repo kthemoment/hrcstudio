@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#06080d" />
+  <title>HRC MINI-Z BATTERIES STUDIO — BLE Debug Mode (v6.8.4)</title>
+  <style>
+    :root {
+      --g-bg: #06080d;
+      --g-card: #101622;
+      --g-border: rgba(0, 229, 255, 0.24);
+      --g-primary: #0284c7;
+      --g-accent: #00e5ff;
+      --g-text: #ecf2fc;
+      --g-muted: #8ea0c0;
+      --g-input: #090d15;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--g-bg);
+      color: var(--g-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .gate-wrap {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--g-card);
+      border: 1px solid var(--g-border);
+      border-radius: 18px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+    .gate-card.ready {
+      display: block;
+    }
+    .gate-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .gate-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--g-input);
+      border: 1px solid var(--g-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--g-accent);
+      flex-shrink: 0;
+    }
+    .gate-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--g-accent);
+      border: 1px solid var(--g-border);
+      background: var(--g-input);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .gate-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .gate-desc {
+      font-size: 13px;
+      color: var(--g-muted);
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+    .gate-input {
+      width: 100%;
+      height: 54px;
+      border-radius: 12px;
+      border: 1.5px solid var(--g-border);
+      background: var(--g-input);
+      color: var(--g-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gate-input:focus {
+      border-color: var(--g-accent);
+      box-shadow: 0 0 0 3px rgba(144, 184, 248, 0.16);
+    }
+    .gate-input::placeholder {
+      letter-spacing: 0.18em;
+      text-indent: 0.18em;
+      font-size: 15px;
+      color: var(--g-muted);
+      opacity: 0.55;
+    }
+    .gate-remember {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 14px 2px 18px;
+      font-size: 12.5px;
+      color: var(--g-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .gate-remember input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--g-primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    .gate-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--g-border);
+      background: var(--g-primary);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+    .gate-btn:hover { filter: brightness(1.08); }
+    .gate-btn:disabled { opacity: 0.55; cursor: wait; }
+    .gate-err {
+      min-height: 18px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f87171;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="gate-wrap" id="hrcGateWrap">
+    <form class="gate-card" id="hrcGateCard" autocomplete="off">
+      <div class="gate-top">
+        <div class="gate-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="gate-badge">FLEET STUDIO · v6.8.4 · AES-256</span>
+          <h1 class="gate-title">HRC MINI-Z BATTERIES STUDIO</h1>
+        </div>
+      </div>
+      <p class="gate-desc">請輸入 6 位車隊專屬 Passcode 解鎖網頁。</p>
+      <input
+        id="hrcGateInput"
+        class="gate-input"
+        type="password"
+        inputmode="text"
+        maxlength="16"
+        placeholder="6 位通行碼"
+        autocomplete="off"
+        autocapitalize="characters"
+        autocorrect="off"
+        spellcheck="false"
+        required
+      />
+      <label class="gate-remember">
+        <input type="checkbox" id="hrcGateRemember" checked />
+        <span>記住此裝置半年（183 日內免重打 Passcode）</span>
+      </label>
+      <button type="submit" class="gate-btn" id="hrcGateBtn">解鎖進入 UNLOCK</button>
+      <div class="gate-err" id="hrcGateErr" role="alert"></div>
+    </form>
+  </div>
+
+  <script id="hrc-enc-meta" type="application/json">{"v":1,"alg":"AES-256-GCM+PBKDF2-SHA256","rememberMs":15811200000,"fileIv":"dNvc1kSpeZk0eQLj","slots":[{"slotId":"s1_4e7d077808d0a192","iterations":600000,"salt":"a5mAq5fQoyuOPGnyZDBCng==","encSlotKeyIv":"SfQOx3f7AHgo94Ry","encSlotKey":"mfEPiJnrIIe8MgqxMYnn0VZKeiwZLRmnXkaAvI8zPp2TYIx6H8bdx8UhQnKCK8sH","encFileKeyIv":"MuJwpPvT0Z3lVW5p","encFileKey":"SAG/8gqO9OmGOv/CaAWHo9CZA09i0gpix7WPoRSTzq8Fs+pyBybNwDQ2K25IPpr7"},{"slotId":"s2_3285b4670381ca15","iterations":600000,"salt":"X0RsJnSiMMxNXKMXOF+yvA==","encSlotKeyIv":"NIJRXpfzjuZVSP6b","encSlotKey":"y7COqVgD1h6P0gbDu+jkWsU0k8Mqu2t6cAV9a/t5kRFTn8mJlaB4gX37DfU30CpR","encFileKeyIv":"OtIcem5qlGxB2S+2","encFileKey":"hD+HnfZaUVMa55eQh1VcTKozCKhRQQc6ims0U8pb7Xsop9OPxUG+2A27J/MA09r8"},{"slotId":"s3_c0313486305c1a5b","iterations":600000,"salt":"1wfJD4pM60LGReP9e2/9IQ==","encSlotKeyIv":"D/2bJdAH217vF0SN","encSlotKey":"cRUSxf6Pjh5z2FReNFh5EotYQeSPkrrGzAq3yhAJGZbDzPg+VXjGIPG2oCB2Eg5o","encFileKeyIv":"eq9KUB4LpzfN833G","encFileKey":"JET0Ffsq1WCX4QUJ72bHdUtn3/m5vmhRtdV54qBKHzzeHIxLm00q0xDStvDX76E9"},{"slotId":"s4_8beac6622bf675bc","iterations":600000,"salt":"jEma4z58Tsebyeo6zIs7vQ==","encSlotKeyIv":"ima2bdpqWpjqVa3z","encSlotKey":"wakX/w8dvA9Zx7HtIngy9Ip6YBNdx2BIXnJx5RQ0x6mK1scQWG9Z5a7W2tXfMS3X","encFileKeyIv":"AeFUwHJHoOHgHSNl","encFileKey":"en8hvNR1PK8z04skHPc97w8+ISNPVz5FfgXhgBieKPQTQxQplqxcRsl8IYGgD7WD"},{"slotId":"s5_3ff51e7308384204","iterations":600000,"salt":"5SKjkZNLtjGpIoaaqZ9QDg==","encSlotKeyIv":"J+D3A7cjNivH98Ox","encSlotKey":"mHn60JBwluiF2UL36Q9BHEDJU32IPC/KWeC2ApYvTpgMaNcHR2nirUdBXk5iN2Lg","encFileKeyIv":"8zwGIu6RHd/JWcad","encFileKey":"HqklXJYNKYXHR9LeePiB9OPhYykfpQiHfQqNinvjyXEe6dMweOpRkaFjkJ2EYo3p"},{"slotId":"s6_400770311e1caf49","iterations":600000,"salt":"ZFRJax9HzV86nAiZl2i4ag==","encSlotKeyIv":"D0Grg5S0JjGDX+TF","encSlotKey":"9gl1Re1kbBrjLvOuWfQl6Iw42bnpfX0CksNvJ5eKthKemW8QfNP+V9wgLqo+iGgX","encFileKeyIv":"E21IGlFTPS8MrrZJ","encFileKey":"6Bqa7VazD6ayIrd/xOsM1txniWPh9TYzAxEaZvSBsY1ioLlWb0Mz+N//kyIdrPIT"},{"slotId":"s7_f25672317eaa6d85","iterations":600000,"salt":"N93Z62x8YOAexDlIRvL21A==","encSlotKeyIv":"eaUlGkoe2GX9eU+q","encSlotKey":"XkKlDseW08WwLF21EQ0CgkcKYIDZ3oyKsXD5yEmYg8WWaeORFpkuUV+TWejqxgmF","encFileKeyIv":"qX/4EjSX2QRdgom4","encFileKey":"e8Ir+mnAx15dcWBh3PkU2cg547oVEDZqcmtnxZnPjHJxT+fPSAJbcJvt5+0jfxn+"},{"slotId":"s8_5c1b5ffc027fe909","iterations":600000,"salt":"XsEqr5QyciPE1kn6cWu9Rw==","encSlotKeyIv":"3XsSNgcPJ1Vf8Ln8","encSlotKey":"ptZMGD02pYKMKy7Dx1NYss+75I1/DTgI31eEXvp8nEks0rooxi9kt+e8aDs1RmJk","encFileKeyIv":"4HIQ1U4otVqcj90o","encFileKey":"kfcCsdg5Cy4BJHY8gItoDFKa5L/SGBT/LRNCAptuKs+mSgJYImQiDxZ862uaHiVn"},{"slotId":"s9_5c3a32a8538a6dc0","iterations":600000,"salt":"oR1HH48HBzpztm8HHeYVRw==","encSlotKeyIv":"pp4dFNbjXKwmdaww","encSlotKey":"80CaY2Yb13gKXOUKdyoA4n5Pi6izakMwTe50/fx2YNzVLeNdzmNuS5VQv/VTTnK4","encFileKeyIv":"btiGkiEe6oboKygO","encFileKey":"qoK8PBtiUz2v+Cv6bn9L+guQ4WMqWD2waVFok7U52Xj8O+JQU77bePj/i9C0OYx9"}]}</script>
+  <script id="hrc-enc-blob" type="application/octet-stream">Glt/tX2aKRNv8BwUQVbD7oKYMZJ14eUplHmwiFUjqwgKYQvrNT4LGBNdVPZ43QvBfdIg/wbiyoqs9t6nSmXzb7ZkPRRVhK0vsB80psTKO8cFEaFr53HNuYbLdCNHhXPZIDf4BjB0NVRB3/z5U6RowQfRHKte7F1+Y15PvH4h1Xn0NYhYAYqIVvT3KgQtw0AU5ztGYavuE0ThC/rcuBmtIPysy5YOZko/fZ7PvuwENVF3raKB/yTlw3POh+1V647Op/jRrXVnleCKgkw1yFAoNoq1KSkaU0Yn6+lt8Xc+N+VFpIhqPcMqsjOlK6wZPDPARC0DwptA6mofs31iEYsZXy6RDc3ENrSpe5aSp/yKikvz+p2gkZQhJazhxC87v3fJL9yrLQypjO/C5v0Wz2nj/ANSAluV8dRujvz1dtjBjApOxwWIma39otywsVqro70wRYbzWKvKt7ruF/qmbBtfJgqqtiCBbG1garl+3T6CU+t5uRo7YGUCxOG0ls00r6rUBmtJjdBMONtGcBIQwVgUohJ9zpjiP5Z6ghhs1FUz97B/6JnDanHXPo8xJ7qIJevh4g0thl6/o3LkFT8vDKgHRSZmYNDX8p3ZbkzU09VUaOFn2dPVQU3sRqs/lRoulpFYt3BKxklDQwW2R1qvbBczxC9F1k+XC9sr0DR8vBeC2E+noy3lDxvUAtcynzyBfsQrOdhajC6GecN2mBXTkUDzqLlYI6JdKgUoAym2t8yxlEFukV0YQvhtxutYn8vdq/X7IEFIhu6kgiqRNEj5k/kCMtgyNqwIziNqbMbHKG3Uzpc5ZCewT3gpWRE6eF9EsWmmSdlZtlKTIWEErGQlFBVLzgNx8G/86TWPq+1Nx0iMKv2rBFDhlSjCoYMG1Ffq415fhZQ3QMGio6Ngit+a1Wn3Xmh/FhaKo8A10oXosgj/SU5CtvxsPcCbyOjmiIEf/72FphR9zV6qjJeVACCy0EgL/Y4GtHUuAo9ccmLnjj/HPNJyAbDs5mHOxTR+C8I7SC8UXnyWUw405pSu9GlMTyMrOLFkXZeagwlcYXvqBu/C+g9psxtfud72gg6BnYLA0xdP5QdGmhUeU2KiqLOHePRbs7bh9SdmJ5bZGWoYi2SJwZUeKrIDtE4I9nN+Qw2Hgg4Z6z2BZh+WA+jP1TP1ageFQJnAv0DBOQK8IbyhLWpCb7m3/k0lKvj/CvYg61cDKqrdhMcrrsrnJ6NZeOXeqi18lb1vXQ3FVp6WGTP9PfhpOyjOBlnvPniuknz3UGT6q4zAxg8m/3RnzA6QOwm/MnYzG5mUpOiX+iET8/XyGl2RpxM4DPIYdmy5prrkm/1oenyMf/oq+TPOWxrn46VUsXZkl81MUXN4XMK4FbeC6/hTUd5BcnjohOMGC03xq2p7umCLCH2q2Ejg0qOdPFk8qrSlVOSb9Xmq1Y8c8dxhKDEz2ApJspRwdWmAwOD7V20DUCI4Zg1RbLH2sBsGA7yBE6NjW4MYhc8+EZSsnI72vp/r8nspRKhAtpz5o+H+R0r5Xq5nopDnahI6WtDVBJticmmSKqDaf+BeXoOxzTlLaziwbe809isvQmqKUHZLB/gb0M6CRynM5NrOjMY5kCTigIP+5EgJLGYqsmdrLQAwHrh0OkCy2q05Yhf/vXY0O2zFB2c8N4Hw/sQTMIUEI9QlFwzSpf3MZJbomXyaID//Xy8RCWoBRA==</script>
+  <script>
+  (function () {
+    'use strict';
+    var STORAGE_KEY = 'hrc_miniz_gate_token_v1';
+    var IDB_NAME = 'hrc_miniz_gate_db_v1';
+    var IDB_STORE = 'device_keys';
+    var IDB_KEY_ID = 'device_aes_key_v1';
+
+    function b64ToBytes(b64) {
+      var bin = atob(b64);
+      var len = bin.length;
+      var out = new Uint8Array(len);
+      for (var i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToB64(bytes) {
+      var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      var s = '';
+      for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+      return btoa(s);
+    }
+
+    function openDeviceDb() {
+      return new Promise(function (resolve, reject) {
+        if (typeof indexedDB === 'undefined') {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        var req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error('IDB open error')); };
+      });
+    }
+
+    function idbGet(db, key) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+
+    function idbPut(db, key, val) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        var req = tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error || req.error); };
+      });
+    }
+
+    async function getOrCreateDeviceCryptoKey() {
+      var db = await openDeviceDb();
+      try {
+        var existing = await idbGet(db, IDB_KEY_ID);
+        if (existing) {
+          if (existing.type === 'secret') return existing;
+          if (existing.rawB64) {
+            return await crypto.subtle.importKey(
+              'raw',
+              b64ToBytes(existing.rawB64),
+              { name: 'AES-GCM' },
+              false,
+              ['encrypt', 'decrypt']
+            );
+          }
+        }
+        // Prefer hardware/browser-bound non-exportable CryptoKey
+        try {
+          var nonExportable = await crypto.subtle.generateKey(
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['encrypt', 'decrypt']
+          );
+          await idbPut(db, IDB_KEY_ID, nonExportable);
+          return nonExportable;
+        } catch (_) {
+          // Fallback for older WebViews that cannot structured-clone CryptoKey into IndexedDB
+          var raw = crypto.getRandomValues(new Uint8Array(32));
+          await idbPut(db, IDB_KEY_ID, { rawB64: bytesToB64(raw) });
+          return await crypto.subtle.importKey(
+            'raw',
+            raw,
+            { name: 'AES-GCM' },
+            false,
+            ['encrypt', 'decrypt']
+          );
+        }
+      } finally {
+        try { db.close(); } catch (_) {}
+      }
+    }
+
+    async function saveRememberedSlotKey(slotId, slotKeyBytes, rememberMs) {
+      var now = Date.now();
+      var expiresAt = now + rememberMs;
+      try {
+        var devKey = await getOrCreateDeviceCryptoKey();
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        var wrapped = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv: iv },
+          devKey,
+          slotKeyBytes
+        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          v: 1,
+          mode: 'idb',
+          slotId: slotId,
+          iv: bytesToB64(iv),
+          wrappedSk: bytesToB64(wrapped),
+          unlockedAt: now,
+          expiresAt: expiresAt
+        }));
+      } catch (_) {
+        // Fallback if IndexedDB is blocked in private mode
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            v: 1,
+            mode: 'local',
+            slotId: slotId,
+            sk: bytesToB64(slotKeyBytes),
+            unlockedAt: now,
+            expiresAt: expiresAt
+          }));
+        } catch (_e) {}
+      }
+    }
+
+    async function loadRememberedSlotKey(meta) {
+      var raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+      if (!raw) return null;
+      var rec;
+      try { rec = JSON.parse(raw); } catch (_) { return null; }
+      if (!rec || !rec.slotId || !rec.expiresAt || Date.now() >= Number(rec.expiresAt)) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        return null;
+      }
+      var slot = null;
+      for (var i = 0; i < meta.slots.length; i++) {
+        if (meta.slots[i].slotId === rec.slotId) {
+          slot = meta.slots[i];
+          break;
+        }
+      }
+      if (!slot) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        return null;
+      }
+      if (rec.mode === 'idb' && rec.wrappedSk && rec.iv) {
+        var devKey = await getOrCreateDeviceCryptoKey();
+        var skBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: b64ToBytes(rec.iv) },
+          devKey,
+          b64ToBytes(rec.wrappedSk)
+        );
+        return { slot: slot, slotKeyBytes: new Uint8Array(skBuf) };
+      }
+      if (rec.mode === 'local' && rec.sk) {
+        return { slot: slot, slotKeyBytes: b64ToBytes(rec.sk) };
+      }
+      return null;
+    }
+
+    async function decryptPageWithSlotKey(meta, ciphertextBytes, slot, slotKeyBytes) {
+      var skCrypto = await crypto.subtle.importKey(
+        'raw',
+        slotKeyBytes,
+        { name: 'AES-GCM' },
+        false,
+        ['decrypt']
+      );
+      var fileKeyBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(slot.encFileKeyIv) },
+        skCrypto,
+        b64ToBytes(slot.encFileKey)
+      );
+      var fileCryptoKey = await crypto.subtle.importKey(
+        'raw',
+        fileKeyBuf,
+        { name: 'AES-GCM' },
+        false,
+        ['decrypt']
+      );
+      var plainBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(meta.fileIv) },
+        fileCryptoKey,
+        ciphertextBytes
+      );
+      return new TextDecoder('utf-8').decode(plainBuf);
+    }
+
+    async function deriveAndUnwrapSlot(meta, normalizedPasscode) {
+      var enc = new TextEncoder();
+      var baseKey = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(normalizedPasscode),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      for (var i = 0; i < meta.slots.length; i++) {
+        var s = meta.slots[i];
+        try {
+          var kek = await crypto.subtle.deriveKey(
+            {
+              name: 'PBKDF2',
+              salt: b64ToBytes(s.salt),
+              iterations: s.iterations,
+              hash: 'SHA-256'
+            },
+            baseKey,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['decrypt']
+          );
+          var skBuf = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: b64ToBytes(s.encSlotKeyIv) },
+            kek,
+            b64ToBytes(s.encSlotKey)
+          );
+          return { slot: s, slotKeyBytes: new Uint8Array(skBuf) };
+        } catch (_) {
+          // Try next slot
+        }
+      }
+      return null;
+    }
+
+    function mountDecryptedDocument(htmlText) {
+      var parser = new DOMParser();
+      var parsed = parser.parseFromString(htmlText, 'text/html');
+
+      // Sync <html> attributes
+      var oldHtmlAttrs = Array.prototype.slice.call(document.documentElement.attributes);
+      for (var i = 0; i < oldHtmlAttrs.length; i++) {
+        document.documentElement.removeAttribute(oldHtmlAttrs[i].name);
+      }
+      var newHtmlAttrs = Array.prototype.slice.call(parsed.documentElement.attributes);
+      for (var j = 0; j < newHtmlAttrs.length; j++) {
+        document.documentElement.setAttribute(newHtmlAttrs[j].name, newHtmlAttrs[j].value);
+      }
+
+      // Extract <head> scripts and replace <head> children cleanly
+      var headScripts = [];
+      document.head.innerHTML = '';
+      var headNodes = Array.prototype.slice.call(parsed.head.childNodes);
+      for (var h = 0; h < headNodes.length; h++) {
+        var hn = headNodes[h];
+        if (hn.nodeType === 1 && hn.tagName.toLowerCase() === 'script') {
+          headScripts.push(hn);
+        } else if (
+          hn.nodeType === 1 &&
+          hn.tagName.toLowerCase() === 'meta' &&
+          (hn.getAttribute('http-equiv') || '').toLowerCase() === 'refresh'
+        ) {
+          // Handled cleanly by headScripts
+        } else {
+          document.head.appendChild(document.importNode(hn, true));
+        }
+      }
+
+      // Sync <body> attributes
+      var oldBodyAttrs = Array.prototype.slice.call(document.body.attributes);
+      for (var b = 0; b < oldBodyAttrs.length; b++) {
+        document.body.removeAttribute(oldBodyAttrs[b].name);
+      }
+      var newBodyAttrs = Array.prototype.slice.call(parsed.body.attributes);
+      for (var nb = 0; nb < newBodyAttrs.length; nb++) {
+        document.body.setAttribute(newBodyAttrs[nb].name, newBodyAttrs[nb].value);
+      }
+
+      // Replace <script> elements in parsed.body with placeholders before importNode
+      var scriptList = Array.prototype.slice.call(parsed.body.querySelectorAll('script'));
+      var scriptSpecs = [];
+      for (var k = 0; k < scriptList.length; k++) {
+        var orig = scriptList[k];
+        var markerId = 'hrc-script-slot-' + k;
+        var marker = parsed.createElement('span');
+        marker.setAttribute('data-hrc-script-slot', markerId);
+        marker.style.display = 'none';
+        var attrs = [];
+        for (var a = 0; a < orig.attributes.length; a++) {
+          attrs.push({ name: orig.attributes[a].name, value: orig.attributes[a].value });
+        }
+        scriptSpecs.push({ markerId: markerId, attrs: attrs, code: orig.textContent });
+        orig.parentNode.replaceChild(marker, orig);
+      }
+
+      document.body.innerHTML = '';
+      var bodyNodes = Array.prototype.slice.call(parsed.body.childNodes);
+      for (var bn = 0; bn < bodyNodes.length; bn++) {
+        document.body.appendChild(document.importNode(bodyNodes[bn], true));
+      }
+
+      // Execute <head> scripts first
+      for (var hs = 0; hs < headScripts.length; hs++) {
+        var hEl = document.createElement('script');
+        for (var ha = 0; ha < headScripts[hs].attributes.length; ha++) {
+          hEl.setAttribute(headScripts[hs].attributes[ha].name, headScripts[hs].attributes[ha].value);
+        }
+        hEl.textContent = headScripts[hs].textContent;
+        document.head.appendChild(hEl);
+      }
+
+      // Execute <body> scripts in exact document order
+      for (var bs = 0; bs < scriptSpecs.length; bs++) {
+        var spec = scriptSpecs[bs];
+        var target = document.body.querySelector('[data-hrc-script-slot="' + spec.markerId + '"]');
+        var sEl = document.createElement('script');
+        for (var sa = 0; sa < spec.attrs.length; sa++) {
+          sEl.setAttribute(spec.attrs[sa].name, spec.attrs[sa].value);
+        }
+        sEl.textContent = spec.code;
+        if (target && target.parentNode) {
+          target.parentNode.replaceChild(sEl, target);
+        } else {
+          document.body.appendChild(sEl);
+        }
+      }
+
+      // Trigger DOMContentLoaded for the newly mounted application
+      window.dispatchEvent(new Event('DOMContentLoaded'));
+    }
+
+    async function boot() {
+      var card = document.getElementById('hrcGateCard');
+      var input = document.getElementById('hrcGateInput');
+      var chkRemember = document.getElementById('hrcGateRemember');
+      var btn = document.getElementById('hrcGateBtn');
+      var errEl = document.getElementById('hrcGateErr');
+
+      if (!window.crypto || !window.crypto.subtle) {
+        card.classList.add('ready');
+        errEl.textContent = '此瀏覽器環境不支援 WebCrypto (需使用 HTTPS 安全連線開啟)。';
+        btn.disabled = true;
+        return;
+      }
+
+      var meta = JSON.parse(document.getElementById('hrc-enc-meta').textContent);
+      var ciphertextBytes = b64ToBytes(document.getElementById('hrc-enc-blob').textContent.trim());
+
+      // Support ?lock=1 to manually clear remembered device unlock token
+      try {
+        var sp = new URLSearchParams(window.location.search || '');
+        if (sp.get('lock') === '1') {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      } catch (_) {}
+
+      // Try seamless 6-month device-bound auto-unlock before showing passcode prompt
+      try {
+        var remembered = await loadRememberedSlotKey(meta);
+        if (remembered) {
+          var autoHtml = await decryptPageWithSlotKey(
+            meta,
+            ciphertextBytes,
+            remembered.slot,
+            remembered.slotKeyBytes
+          );
+          mountDecryptedDocument(autoHtml);
+          return;
+        }
+      } catch (_) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_e) {}
+      }
+
+      card.classList.add('ready');
+      setTimeout(function () { try { input.focus(); } catch (_) {} }, 40);
+
+      card.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        errEl.textContent = '';
+        var code = (input.value || '').trim().toUpperCase();
+        if (!code) {
+          errEl.textContent = '請輸入 Passcode';
+          return;
+        }
+        btn.disabled = true;
+        var origText = btn.textContent;
+        btn.textContent = '解密驗證中 VERIFYING...';
+        await new Promise(function (r) { setTimeout(r, 20); });
+        try {
+          var unwrapped = await deriveAndUnwrapSlot(meta, code);
+          if (!unwrapped) {
+            errEl.textContent = 'Passcode 不正確，請重新輸入。';
+            btn.disabled = false;
+            btn.textContent = origText;
+            input.select();
+            return;
+          }
+          var htmlText = await decryptPageWithSlotKey(
+            meta,
+            ciphertextBytes,
+            unwrapped.slot,
+            unwrapped.slotKeyBytes
+          );
+          if (chkRemember && chkRemember.checked) {
+            await saveRememberedSlotKey(unwrapped.slot.slotId, unwrapped.slotKeyBytes, meta.rememberMs);
+          } else {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+          }
+          mountDecryptedDocument(htmlText);
+        } catch (err) {
+          errEl.textContent = '解密失敗，請重試。';
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+  })();
+  </script>
+</body>
+</html>
